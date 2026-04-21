@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DraftSmith · 海外软件营销画布 · v0.1 · 示例</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --c-bg: #f7f5f0;
+    --c-card: #ffffff;
+    --c-ink: #1a1a1a;
+    --c-muted: #6b6b6b;
+    --c-line: #e5e3dd;
+    --c-pos: #6d28d9;
+    --c-entry: #c9302c;
+    --c-spread: #1f6feb;
+    --c-trust: #1a7f4e;
+    --c-convert: #d97706;
+    --c-warning: #d97706;
+    --c-success: #059669;
+    --c-danger: #dc2626;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    --font-serif: "Songti SC", "STSong", Georgia, serif;
+  }
+  html, body { background: var(--c-bg); color: var(--c-ink); font-family: var(--font-sans); line-height: 1.55; font-size: 14px; }
+  .page { max-width: 1280px; margin: 0 auto; padding: 32px 40px 60px; }
+  header { border-bottom: 2px solid var(--c-ink); padding-bottom: 20px; margin-bottom: 24px; }
+  .example-banner { background: #fef3c7; border: 1px solid #fbbf24; color: #92400e; padding: 10px 16px; border-radius: 4px; margin-bottom: 20px; font-size: 13px; text-align: center; font-weight: 600; }
+  .header-row { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+  h1.project-name { font-family: var(--font-serif); font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+  .header-meta { color: var(--c-muted); font-size: 13px; text-align: right; }
+  .header-meta .version { background: var(--c-ink); color: white; padding: 2px 10px; border-radius: 3px; font-weight: 600; margin-right: 8px; }
+  .one-liner { margin-top: 14px; font-size: 16px; color: var(--c-muted); font-style: italic; }
+  .positioning-banner { background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%); border: 1px solid var(--c-line); border-left: 4px solid var(--c-pos); padding: 22px 28px; }
+  .positioning-banner .layer-tag { display: inline-block; background: var(--c-pos); color: white; padding: 2px 10px; border-radius: 3px; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-right: 10px; }
+  .positioning-banner h2 { font-family: var(--font-serif); font-size: 20px; margin-bottom: 14px; }
+  .pos-statement { font-family: var(--font-serif); font-size: 15px; font-style: italic; color: var(--c-ink); padding: 12px 16px; background: white; border: 1px dashed var(--c-line); border-radius: 4px; margin: 10px 0 14px; line-height: 1.7; }
+  .pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; font-size: 13px; }
+  .pos-cell strong { display: block; color: var(--c-pos); font-size: 11px; letter-spacing: 1px; margin-bottom: 4px; }
+  .pos-cell ul { list-style: none; padding: 0; }
+  .pos-cell li { padding: 2px 0 2px 14px; position: relative; line-height: 1.55; }
+  .pos-cell li::before { content: "▸"; position: absolute; left: 0; color: var(--c-muted); }
+  .pos-cell li.todo { color: var(--c-muted); font-style: italic; }
+  .pos-cell li.todo::before { content: "○"; color: var(--c-warning); }
+  .canvas { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "entry spread" "trust convert"; background: var(--c-card); border: 1px solid var(--c-line); border-top: none; min-height: 520px; }
+  .cell { border-right: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); padding: 18px 22px; display: flex; flex-direction: column; min-height: 240px; }
+  .cell-entry { grid-area: entry; background: linear-gradient(180deg, #fef6f5 0%, #ffffff 100%); }
+  .cell-spread { grid-area: spread; background: linear-gradient(180deg, #f5f8fd 0%, #ffffff 100%); border-right: none; }
+  .cell-trust { grid-area: trust; background: linear-gradient(180deg, #f4faf6 0%, #ffffff 100%); border-bottom: none; }
+  .cell-convert { grid-area: convert; background: linear-gradient(180deg, #fef8f0 0%, #ffffff 100%); border-right: none; border-bottom: none; }
+  .cell-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed var(--c-line); }
+  .cell-num { font-family: var(--font-serif); font-size: 28px; font-weight: 700; line-height: 1; }
+  .cell-entry .cell-num { color: var(--c-entry); }
+  .cell-spread .cell-num { color: var(--c-spread); }
+  .cell-trust .cell-num { color: var(--c-trust); }
+  .cell-convert .cell-num { color: var(--c-convert); }
+  .cell-title { font-size: 15px; font-weight: 700; letter-spacing: 1px; }
+  .cell-subtitle { font-size: 11px; color: var(--c-muted); margin-left: 8px; }
+  .cell-content { font-size: 13px; line-height: 1.7; color: #2a2a2a; flex-grow: 1; }
+  .cell-content ul { list-style: none; padding: 0; }
+  .cell-content li { padding: 4px 0 4px 16px; position: relative; }
+  .cell-content li::before { content: "▸"; position: absolute; left: 0; color: var(--c-muted); }
+  .cell-content li.todo { color: var(--c-muted); font-style: italic; }
+  .cell-content li.todo::before { content: "○"; color: var(--c-warning); }
+  .cell-content strong { color: var(--c-ink); font-weight: 600; }
+  .diagnosis { margin-top: 32px; background: var(--c-card); border: 1px solid var(--c-line); border-left: 4px solid var(--c-entry); padding: 24px 28px; }
+  .diagnosis h2 { font-family: var(--font-serif); font-size: 22px; margin-bottom: 10px; }
+  .diagnosis .one-line { font-size: 15px; line-height: 1.7; padding: 14px 18px; background: #fef9e7; border-left: 3px solid var(--c-warning); margin-bottom: 18px; }
+  .layer-progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+  .layer-bar { text-align: center; padding: 10px 8px; border: 1px solid var(--c-line); border-radius: 4px; }
+  .layer-bar .layer-name { font-size: 11px; font-weight: 700; margin-bottom: 6px; letter-spacing: 1px; }
+  .layer-bar .status-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-bottom: 4px; }
+  .status-green { background: var(--c-success); }
+  .status-yellow { background: var(--c-warning); }
+  .status-red { background: var(--c-danger); }
+  .layer-bar .status-label { font-size: 10px; color: var(--c-muted); }
+  .next-actions h3 { font-family: var(--font-serif); font-size: 16px; margin-bottom: 8px; }
+  .action-list { list-style: none; padding: 0; font-size: 13px; line-height: 1.8; }
+  .action-list li { padding: 6px 0 6px 24px; position: relative; }
+  .action-list li::before { content: "□"; position: absolute; left: 0; font-size: 16px; color: var(--c-entry); }
+  .action-list .priority-tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 3px; margin-right: 8px; font-weight: 700; }
+  .priority-high { background: #fee2e2; color: #991b1b; }
+  .priority-medium { background: #fef3c7; color: #92400e; }
+  .priority-low { background: #dbeafe; color: #1e40af; }
+  footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--c-line); color: var(--c-muted); font-size: 12px; text-align: center; line-height: 1.8; }
+  footer .quote { font-family: var(--font-serif); font-style: italic; color: var(--c-ink); font-size: 14px; margin-bottom: 8px; }
+  @media (max-width: 900px) { .canvas { grid-template-areas: "entry" "spread" "trust" "convert"; grid-template-columns: 1fr; } .cell { border-right: none; border-bottom: 1px solid var(--c-line); } .pos-grid { grid-template-columns: 1fr; } .layer-progress { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="example-banner">⚠️ 这是一个演示用的虚构产品 DraftSmith — 数字仅供参考结构，不是真实业务数据</div>
+
+  <header>
+    <div class="header-row">
+      <h1 class="project-name">DraftSmith</h1>
+      <div class="header-meta">
+        <span class="version">v0.1</span>
+        <span>2026-04-21</span><br>
+        <span>海外软件营销画布 · 定位 + 四步</span>
+      </div>
+    </div>
+    <div class="one-liner">AI research assistant that turns founder interviews into structured investor updates — for Series A/B SaaS founders.</div>
+  </header>
+
+  <section class="positioning-banner">
+    <h2><span class="layer-tag">LAYER 0</span>定位地基（Positioning Foundation）</h2>
+    <div class="pos-statement">
+      For <strong>Series A/B SaaS founders</strong>, in <strong>the Sunday night scramble before Monday's board update</strong>, we're a <strong>founder-update automation tool</strong> that <strong>turns 30 minutes of voice memos into a structured, board-ready investor report in under 5 minutes</strong>, so they <strong>ship a sharper update with less weekend anxiety and look more disciplined to their board</strong> — unlike <strong>ChatGPT + Notion + manual formatting</strong>, which <strong>loses interview context, forgets last month's metrics, and still requires 90 minutes of copy-paste.</strong>
+    </div>
+    <div class="pos-grid">
+      <div class="pos-cell">
+        <strong>ICP · 理想客户</strong>
+        <ul>
+          <li>Series A/B SaaS 创始人 / COO</li>
+          <li>有 VC 董事会，月度 investor update</li>
+          <li>自己写更新（没专职 Chief of Staff）</li>
+          <li>周日晚上或周一早上写</li>
+        </ul>
+      </div>
+      <div class="pos-cell">
+        <strong>真实替代品</strong>
+        <ul>
+          <li>ChatGPT + Notion manual copy-paste</li>
+          <li>Google Doc template + 2 小时自己敲</li>
+          <li>公司 Chief of Staff 代写</li>
+          <li>"忍着少写、降低投资人期待"</li>
+        </ul>
+      </div>
+      <div class="pos-cell">
+        <strong>独特能力（做不到）</strong>
+        <ul>
+          <li>保留整月语音 memo + Slack 原 context</li>
+          <li>自动连 Stripe / Segment / Linear 取指标</li>
+          <li>Board-ready 格式（金额、图表、同比）自动生成</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="canvas">
+
+    <div class="cell cell-entry">
+      <div class="cell-header">
+        <div>
+          <span class="cell-num">1</span>
+          <span class="cell-title">抢入口</span>
+          <span class="cell-subtitle">ACV $588-$2,388 · Self-serve 为主</span>
+        </div>
+      </div>
+      <div class="cell-content">
+        <strong>主渠道（80%）：</strong>
+        <ul>
+          <li><strong>Founder LinkedIn</strong>：创始人每周 3 条 post（board 管理 / founder 故事）</li>
+          <li><strong>SEO + GEO</strong>：目标 "investor update template"、"Carta alternatives for updates"、"ChatGPT investor update"</li>
+        </ul>
+        <strong style="display:block; margin-top:10px;">辅助渠道（20%）：</strong>
+        <ul>
+          <li>Newsletter 赞助（Lenny's Newsletter / SaaStr weekly）</li>
+          <li>Podcast tour（Lenny's Podcast、This Week in Startups、Indie Hackers）</li>
+        </ul>
+        <strong style="display:block; margin-top:10px;">已砍：</strong>
+        <ul>
+          <li class="todo">~~TikTok / YouTube short~~（ICP 不在这里）</li>
+          <li class="todo">~~PH launch as main~~（辅助用，非主渠道）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cell cell-spread">
+      <div class="cell-header">
+        <div>
+          <span class="cell-num">2</span>
+          <span class="cell-title">做传播</span>
+          <span class="cell-subtitle">1 个 hero asset 撬动全年</span>
+        </div>
+      </div>
+      <div class="cell-content">
+        <strong>Hero asset（制作中）：</strong>
+        <ul>
+          <li>"State of SaaS Board Updates 2026"（调研 300+ Series A/B 创始人）</li>
+          <li>计划 6 月 15 日发布</li>
+          <li>分发：blog + LinkedIn thread + newsletter + HN + Lenny 交换曝光</li>
+        </ul>
+        <strong style="display:block; margin-top:10px;">Landing headline（当前）：</strong>
+        <ul>
+          <li>"Turn founder voice memos into board-ready investor updates in 5 minutes."</li>
+          <li>（动词打头 + 具体 outcome + 具体时间，良好）</li>
+        </ul>
+        <strong style="display:block; margin-top:10px;">内容节奏：</strong>
+        <ul>
+          <li>每周 1 篇 long-form（blog / newsletter）</li>
+          <li>每周 3-5 条 LinkedIn post + 1 条 X thread</li>
+          <li>Ghostwriter $3k/mo，创始人每周花 2h 做素材</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cell cell-trust">
+      <div class="cell-header">
+        <div>
+          <span class="cell-num">3</span>
+          <span class="cell-title">建信任</span>
+          <span class="cell-subtitle">反 AI 的真实资产</span>
+        </div>
+      </div>
+      <div class="cell-content">
+        <strong>Founder face：</strong>
+        <ul>
+          <li>Landing About 有 Alex Chen（联创）真人照 + LinkedIn 链接</li>
+          <li>Alex LinkedIn 1,240 followers，每周 3 post</li>
+          <li>个人站 alex.draftsmith.com 带博客</li>
+        </ul>
+        <strong style="display:block; margin-top:10px;">数据 + 案例：</strong>
+        <ul>
+          <li>公开 public MRR dashboard（$28k MRR, 90 paying teams）</li>
+          <li>已有 3 个具名 case study（带 CEO 人脸 + MRR / hours saved 数字）</li>
+          <li class="todo">待做：Q2 原创数据报告发布</li>
+        </ul>
+        <strong style="display:block; margin-top:10px;">社交证明：</strong>
+        <ul>
+          <li>G2: 7 reviews, 4.8★（目标 20+）</li>
+          <li>Product Hunt: #3 of the day, 487 upvotes</li>
+          <li>Wall of love: 12 条 X 截图 on landing</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cell cell-convert">
+      <div class="cell-header">
+        <div>
+          <span class="cell-num">4</span>
+          <span class="cell-title">促成交</span>
+          <span class="cell-subtitle">PLG · 3-tier + 激活 + NSM</span>
+        </div>
+      </div>
+      <div class="cell-content">
+        <strong>定价（3-tier）：</strong>
+        <ul>
+          <li><strong>Starter</strong> — $49/mo — 1 founder，5 updates/mo</li>
+          <li><strong>Pro</strong> — $149/mo — up to 3 seats，unlimited updates + Stripe/Segment/Linear integrations</li>
+          <li><strong>Team</strong> — $399/mo — up to 10 seats + custom branding + SOC 2</li>
+          <li>Annual 17% 折扣（2 months free）</li>
+        </ul>
+        <strong style="display:block; margin-top:10px;">激活：</strong>
+        <ul>
+          <li>Aha moment：第一份 update 生成并导出（<6 分钟）</li>
+          <li>当前首周 activation rate：52% ✅（>40%）</li>
+          <li>7-email onboarding sequence 上齐</li>
+        </ul>
+        <strong style="display:block; margin-top:10px;">NSM + 归因：</strong>
+        <ul>
+          <li>NSM：Monthly updates exported per paying team（当前 2.4）</li>
+          <li>"How did you hear about us?" 注册问卷开启，季度人工 tag</li>
+          <li>NDR: 118%（upgrade 驱动）</li>
+          <li>Discord 社区 340 人，WAU ratio 34%</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <section class="diagnosis">
+    <h2>🔴 诊断</h2>
+    <div class="one-line">
+      你的链路卡在 <strong>Layer 2（做传播）</strong> —— 定位 / 入口 / 信任 / 成交 都扎实，但还没有一个 hero content asset 把你和 "ChatGPT + Notion" 的替代品叙事真正撕开。"State of SaaS Board Updates" 是关键，优先级高于任何其他内容动作。
+    </div>
+
+    <div class="layer-progress">
+      <div class="layer-bar">
+        <div class="layer-name">L0 定位</div>
+        <div class="status-dot status-green"></div>
+        <div class="status-label">已打通</div>
+      </div>
+      <div class="layer-bar">
+        <div class="layer-name">L1 入口</div>
+        <div class="status-dot status-green"></div>
+        <div class="status-label">主辅清晰</div>
+      </div>
+      <div class="layer-bar">
+        <div class="layer-name">L2 传播</div>
+        <div class="status-dot status-red"></div>
+        <div class="status-label">Hero 未发</div>
+      </div>
+      <div class="layer-bar">
+        <div class="layer-name">L3 信任</div>
+        <div class="status-dot status-yellow"></div>
+        <div class="status-label">在建</div>
+      </div>
+      <div class="layer-bar">
+        <div class="layer-name">L4 成交</div>
+        <div class="status-dot status-green"></div>
+        <div class="status-label">Instrument 完整</div>
+      </div>
+    </div>
+
+    <div class="next-actions">
+      <h3>⚡ 30 天优先动作</h3>
+      <ul class="action-list">
+        <li><span class="priority-tag priority-high">HIGH</span><strong>发布 "State of SaaS Board Updates 2026"</strong>（已完成 60% 调研，目标 Week 4 上线）—— Alex 和 Ghostwriter 结对写作</li>
+        <li><span class="priority-tag priority-high">HIGH</span><strong>Hero asset 分发组合</strong>：blog → LinkedIn thread → X thread → newsletter cross-promo（Lenny / Growth Unhinged / SaaStr）→ HN "Show HN" 如适合</li>
+        <li><span class="priority-tag priority-medium">MED</span><strong>G2 review 冲到 20 条</strong>：向 90 个 paying team 1-on-1 email（目标 20% 响应率）</li>
+        <li><span class="priority-tag priority-medium">MED</span><strong>GEO 基础设施</strong>：landing + 10 篇核心 blog 的 FAQPage / Article / SoftwareApplication JSON-LD schema</li>
+        <li><span class="priority-tag priority-low">LOW</span>MCP server for Claude Code（让 Claude Code 直接生成 draft，扩大 agent discovery）</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div class="quote">"你的链路卡在 Layer 2 —— 定位钉死之后，下一个红灯浮出。不要再加渠道、加内容节奏，先把 hero asset 这一件事做到位。"</div>
+    本画布基于 baryon-marketing（定位 + 单仁四步）生成 · 示例版本 v0.1 · 2026-04-21<br>
+    数字为虚构，仅供演示模板填充后的效果结构。
+  </footer>
+
+</div>
+</body>
+</html>

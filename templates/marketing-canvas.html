@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{PROJECT_NAME}} · 海外软件营销画布 · {{VERSION}}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --c-bg: #f7f5f0;
+    --c-card: #ffffff;
+    --c-ink: #1a1a1a;
+    --c-muted: #6b6b6b;
+    --c-line: #e5e3dd;
+    --c-pos: #6d28d9;       /* Layer 0 定位: purple */
+    --c-entry: #c9302c;     /* Layer 1 入口: red (accent) */
+    --c-spread: #1f6feb;    /* Layer 2 传播: blue (value) */
+    --c-trust: #1a7f4e;     /* Layer 3 信任: green */
+    --c-convert: #d97706;   /* Layer 4 成交: orange (warning) */
+    --c-warning: #d97706;
+    --c-success: #059669;
+    --c-danger: #dc2626;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    --font-serif: "Songti SC", "STSong", Georgia, serif;
+  }
+
+  html, body {
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+
+  .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+  }
+
+  /* ===== Header ===== */
+  header {
+    border-bottom: 2px solid var(--c-ink);
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  h1.project-name {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header-meta {
+    color: var(--c-muted);
+    font-size: 13px;
+    text-align: right;
+  }
+  .header-meta .version {
+    background: var(--c-ink);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 3px;
+    font-weight: 600;
+    margin-right: 8px;
+  }
+  .one-liner {
+    margin-top: 14px;
+    font-size: 16px;
+    color: var(--c-muted);
+    font-style: italic;
+  }
+
+  /* ===== Layer 0: Positioning Banner ===== */
+  .positioning-banner {
+    background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%);
+    border: 1px solid var(--c-line);
+    border-left: 4px solid var(--c-pos);
+    padding: 22px 28px;
+    margin-bottom: 0;
+  }
+  .positioning-banner .layer-tag {
+    display: inline-block;
+    background: var(--c-pos);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-right: 10px;
+  }
+  .positioning-banner h2 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+  .pos-statement {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-style: italic;
+    color: var(--c-ink);
+    padding: 12px 16px;
+    background: white;
+    border: 1px dashed var(--c-line);
+    border-radius: 4px;
+    margin: 10px 0 14px;
+    line-height: 1.7;
+  }
+  .pos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    font-size: 13px;
+  }
+  .pos-cell strong {
+    display: block;
+    color: var(--c-pos);
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .pos-cell ul { list-style: none; padding: 0; }
+  .pos-cell li {
+    padding: 2px 0 2px 14px;
+    position: relative;
+    line-height: 1.55;
+  }
+  .pos-cell li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--c-muted);
+  }
+  .pos-cell li.todo {
+    color: var(--c-muted);
+    font-style: italic;
+  }
+  .pos-cell li.todo::before {
+    content: "○";
+    color: var(--c-warning);
+  }
+
+  /* ===== 4-Layer Canvas (2×2 grid) ===== */
+  .canvas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "entry spread"
+      "trust convert";
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-top: none;
+    min-height: 520px;
+  }
+
+  .cell {
+    border-right: 1px solid var(--c-line);
+    border-bottom: 1px solid var(--c-line);
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    min-height: 240px;
+  }
+
+  .cell-entry   { grid-area: entry;   background: linear-gradient(180deg, #fef6f5 0%, #ffffff 100%); }
+  .cell-spread  { grid-area: spread;  background: linear-gradient(180deg, #f5f8fd 0%, #ffffff 100%); border-right: none; }
+  .cell-trust   { grid-area: trust;   background: linear-gradient(180deg, #f4faf6 0%, #ffffff 100%); border-bottom: none; }
+  .cell-convert { grid-area: convert; background: linear-gradient(180deg, #fef8f0 0%, #ffffff 100%); border-right: none; border-bottom: none; }
+
+  .cell-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--c-line);
+  }
+  .cell-num {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .cell-entry .cell-num { color: var(--c-entry); }
+  .cell-spread .cell-num { color: var(--c-spread); }
+  .cell-trust .cell-num { color: var(--c-trust); }
+  .cell-convert .cell-num { color: var(--c-convert); }
+
+  .cell-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .cell-subtitle {
+    font-size: 11px;
+    color: var(--c-muted);
+    margin-left: 8px;
+  }
+
+  .cell-content {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #2a2a2a;
+    flex-grow: 1;
+  }
+  .cell-content ul { list-style: none; padding: 0; }
+  .cell-content li {
+    padding: 4px 0 4px 16px;
+    position: relative;
+  }
+  .cell-content li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--c-muted);
+  }
+  .cell-content li.todo {
+    color: var(--c-muted);
+    font-style: italic;
+  }
+  .cell-content li.todo::before {
+    content: "○";
+    color: var(--c-warning);
+  }
+  .cell-content strong {
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+
+  /* ===== Footer: Diagnosis + Progress + 30-day Actions ===== */
+  .diagnosis {
+    margin-top: 32px;
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-left: 4px solid var(--c-entry);
+    padding: 24px 28px;
+  }
+  .diagnosis h2 {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .diagnosis .one-line {
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 14px 18px;
+    background: #fef9e7;
+    border-left: 3px solid var(--c-warning);
+    margin-bottom: 18px;
+  }
+
+  .layer-progress {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .layer-bar {
+    text-align: center;
+    padding: 10px 8px;
+    border: 1px solid var(--c-line);
+    border-radius: 4px;
+  }
+  .layer-bar .layer-name {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .layer-bar .status-dot {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    margin-bottom: 4px;
+  }
+  .status-green { background: var(--c-success); }
+  .status-yellow { background: var(--c-warning); }
+  .status-red { background: var(--c-danger); }
+  .layer-bar .status-label {
+    font-size: 10px;
+    color: var(--c-muted);
+  }
+
+  .next-actions h3 {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  .action-list {
+    list-style: none;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .action-list li {
+    padding: 6px 0 6px 24px;
+    position: relative;
+  }
+  .action-list li::before {
+    content: "□";
+    position: absolute;
+    left: 0;
+    font-size: 16px;
+    color: var(--c-entry);
+  }
+  .action-list .priority-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-right: 8px;
+    font-weight: 700;
+  }
+  .priority-high { background: #fee2e2; color: #991b1b; }
+  .priority-medium { background: #fef3c7; color: #92400e; }
+  .priority-low { background: #dbeafe; color: #1e40af; }
+
+  /* ===== Footer ===== */
+  footer {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--c-line);
+    color: var(--c-muted);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.8;
+  }
+  footer .quote {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--c-ink);
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  /* ===== Print ===== */
+  @media print {
+    body { background: white; }
+    .page { padding: 16px; max-width: none; }
+    .canvas { min-height: 400px; }
+    .cell { min-height: 180px; padding: 12px 14px; }
+    h1.project-name { font-size: 24px; }
+    .positioning-banner, .diagnosis { page-break-inside: avoid; }
+  }
+
+  /* ===== Mobile ===== */
+  @media (max-width: 900px) {
+    .canvas {
+      grid-template-areas:
+        "entry"
+        "spread"
+        "trust"
+        "convert";
+      grid-template-columns: 1fr;
+    }
+    .cell { border-right: none; border-bottom: 1px solid var(--c-line); }
+    .pos-grid { grid-template-columns: 1fr; }
+    .layer-progress { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="header-row">
+      <h1 class="project-name">{{PROJECT_NAME}}</h1>
+      <div class="header-meta">
+        <span class="version">{{VERSION}}</span>
+        <span>{{DATE}}</span><br>
+        <span>海外软件营销画布 · 定位 + 四步</span>
+      </div>
+    </div>
+    <div class="one-liner">{{ONE_LINER}}</div>
+  </header>
+
+  <!-- ============ LAYER 0: POSITIONING BANNER ============ -->
+  <section class="positioning-banner">
+    <h2><span class="layer-tag">LAYER 0</span>定位地基（Positioning Foundation）</h2>
+    <div class="pos-statement">{{POSITIONING_STATEMENT}}</div>
+    <div class="pos-grid">
+      <div class="pos-cell">
+        <strong>ICP · 理想客户</strong>
+        <ul>
+          {{ICP_ITEMS}}
+        </ul>
+      </div>
+      <div class="pos-cell">
+        <strong>真实替代品</strong>
+        <ul>
+          {{ALTERNATIVES_ITEMS}}
+        </ul>
+      </div>
+      <div class="pos-cell">
+        <strong>独特能力（做不到 not 做得更好）</strong>
+        <ul>
+          {{UNIQUE_ATTRIBUTES_ITEMS}}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4-LAYER CANVAS ============ -->
+  <div class="canvas">
+
+    <!-- Layer 1: Entry -->
+    <div class="cell cell-entry">
+      <div class="cell-header">
+        <div>
+          <span class="cell-num">1</span>
+          <span class="cell-title">抢入口</span>
+          <span class="cell-subtitle">Channel Selection · 挑 2-3 个，不是 10 个</span>
+        </div>
+      </div>
+      <div class="cell-content">
+        <strong>主渠道（80% 精力）：</strong>
+        <ul>
+          {{ENTRY_PRIMARY_ITEMS}}
+        </ul>
+        <strong style="display:block; margin-top:10px;">辅助渠道（20% 精力）：</strong>
+        <ul>
+          {{ENTRY_SECONDARY_ITEMS}}
+        </ul>
+        <strong style="display:block; margin-top:10px;">ACV + 产品形态：</strong>
+        <ul>
+          {{ENTRY_ACV_NOTES}}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Layer 2: Spread -->
+    <div class="cell cell-spread">
+      <div class="cell-header">
+        <div>
+          <span class="cell-num">2</span>
+          <span class="cell-title">做传播</span>
+          <span class="cell-subtitle">Hero Content · 1-2 个英雄资产撬动分发</span>
+        </div>
+      </div>
+      <div class="cell-content">
+        <strong>Hero content asset：</strong>
+        <ul>
+          {{SPREAD_HERO_ITEMS}}
+        </ul>
+        <strong style="display:block; margin-top:10px;">Landing headline：</strong>
+        <ul>
+          {{SPREAD_HEADLINE_ITEMS}}
+        </ul>
+        <strong style="display:block; margin-top:10px;">分发形式（reuse 路径）：</strong>
+        <ul>
+          {{SPREAD_DISTRIBUTION_ITEMS}}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Layer 3: Trust -->
+    <div class="cell cell-trust">
+      <div class="cell-header">
+        <div>
+          <span class="cell-num">3</span>
+          <span class="cell-title">建信任</span>
+          <span class="cell-subtitle">Authority Stack · 反 AI 的真实资产</span>
+        </div>
+      </div>
+      <div class="cell-content">
+        <strong>创始人 IP + Face：</strong>
+        <ul>
+          {{TRUST_FOUNDER_ITEMS}}
+        </ul>
+        <strong style="display:block; margin-top:10px;">原创数据 + 具名案例：</strong>
+        <ul>
+          {{TRUST_EVIDENCE_ITEMS}}
+        </ul>
+        <strong style="display:block; margin-top:10px;">社交证明 + Reviews：</strong>
+        <ul>
+          {{TRUST_SOCIAL_PROOF_ITEMS}}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Layer 4: Convert -->
+    <div class="cell cell-convert">
+      <div class="cell-header">
+        <div>
+          <span class="cell-num">4</span>
+          <span class="cell-title">促成交</span>
+          <span class="cell-subtitle">PLG · Pricing + 激活 + 留存</span>
+        </div>
+      </div>
+      <div class="cell-content">
+        <strong>定价结构（3-tier）：</strong>
+        <ul>
+          {{CONVERT_PRICING_ITEMS}}
+        </ul>
+        <strong style="display:block; margin-top:10px;">激活 aha moment + 漏斗：</strong>
+        <ul>
+          {{CONVERT_ACTIVATION_ITEMS}}
+        </ul>
+        <strong style="display:block; margin-top:10px;">NSM + 归因 + 社区：</strong>
+        <ul>
+          {{CONVERT_RETENTION_ITEMS}}
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ DIAGNOSIS + PROGRESS + 30-DAY ACTIONS ============ -->
+  <section class="diagnosis">
+    <h2>🔴 诊断（前置原则：指最前面的红灯）</h2>
+    <div class="one-line">{{DIAGNOSIS_ONE_LINER}}</div>
+
+    <div class="layer-progress">
+      <div class="layer-bar">
+        <div class="layer-name">L0 定位</div>
+        <div class="status-dot {{STATUS_L0}}"></div>
+        <div class="status-label">{{STATUS_L0_LABEL}}</div>
+      </div>
+      <div class="layer-bar">
+        <div class="layer-name">L1 入口</div>
+        <div class="status-dot {{STATUS_L1}}"></div>
+        <div class="status-label">{{STATUS_L1_LABEL}}</div>
+      </div>
+      <div class="layer-bar">
+        <div class="layer-name">L2 传播</div>
+        <div class="status-dot {{STATUS_L2}}"></div>
+        <div class="status-label">{{STATUS_L2_LABEL}}</div>
+      </div>
+      <div class="layer-bar">
+        <div class="layer-name">L3 信任</div>
+        <div class="status-dot {{STATUS_L3}}"></div>
+        <div class="status-label">{{STATUS_L3_LABEL}}</div>
+      </div>
+      <div class="layer-bar">
+        <div class="layer-name">L4 成交</div>
+        <div class="status-dot {{STATUS_L4}}"></div>
+        <div class="status-label">{{STATUS_L4_LABEL}}</div>
+      </div>
+    </div>
+
+    <div class="next-actions">
+      <h3>⚡ 30 天优先动作（一次只做 3 件，前置优先）</h3>
+      <ul class="action-list">
+        {{NEXT_30D_ACTIONS}}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="quote">"好的营销不是多发内容铺 10 个平台，而是定位钉死、2-3 个渠道 ALL IN、1-2 个 hero content 撬动、founder IP 建信任、3-tier pricing 完成成交。"</div>
+    本画布基于 baryon-marketing（定位 + 单仁四步）生成 · 文档版本 {{VERSION}} · 生成时间 {{DATE}}<br>
+    后续每轮迭代请更新版本号，并用真实数据替换估计。前一层打通后，下一个红灯浮出。
+  </footer>
+
+</div>
+</body>
+</html>
